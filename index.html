@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Real Gold Firework – Cinematic Slides</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html, body{height:100%; width:100%; font-family:sans-serif;}
+body{
+  background:#000;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+canvas{
+  position:fixed; inset:0; z-index:-1;
+}
+.top-message{
+  text-align:center;
+  color:#fff;
+  margin-top:2vh;
+  font-size:2vw;
+  opacity:1;
+  transition: opacity 1s;
+}
+.top-message div{
+  margin:0.3vw 0;
+}
+@media(max-width:768px){
+  .top-message{font-size:4vw; margin-top:4vw;}
+  .top-message div{margin:1vw 0;}
+}
+.wrapper{
+  text-align:center;
+  z-index:2;
+  width:90%;
+  max-width:500px;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+.box{
+  width:100%;
+  padding-top:56.25%; /* 16:9 */
+  position:relative;
+  border-radius:2vw;
+  background:rgba(255,255,255,.08);
+  box-shadow:0 0 4vw #00f6ff,0 0 9vw #00f6ff;
+  overflow:hidden;
+  opacity:1;
+  transition: opacity 1s;
+}
+.box video{
+  position:absolute;
+  top:0; left:0; width:100%; height:100%;
+  object-fit:cover;
+  z-index:1;
+}
+.box .overlay-text{
+  position:absolute;
+  top:0; left:0; width:100%; height:100%;
+  display:flex; flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  color:#fff;
+  font-size:2vw;
+  z-index:2;
+  pointer-events:none;
+}
+.box .overlay-text div{margin:0.5vw 0;}
+.box .special{
+  position:absolute;
+  top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  color:#fff;
+  font-size:3vw;
+  font-weight:bold;
+  text-align:center;
+  z-index:2;
+}
+@media(max-width:768px){
+  .box .overlay-text{font-size:4vw;}
+  .box .overlay-text div{margin:1vw 0;}
+  .box .special{font-size:6vw;}
+}
+button{
+  margin-top:3vw;
+  padding:1.2vw 5vw;
+  border:none;
+  border-radius:2vw;
+  background:#00f6ff;
+  font-size:1.5vw;
+  box-shadow:0 0 2vw #00f6ff;
+  cursor:pointer;
+}
+@media(max-width:768px){
+  button{font-size:3vw; padding:3vw 10vw;}
+}
+</style>
+</head>
+<body>
+
+<div class="top-message" id="topMessage"></div>
+
+<div class="wrapper">
+  <div class="box" id="box">
+    <!-- Slide 1 overlay initially -->
+    <div class="overlay-text">
+      <div>Happy New Year 2026!</div>
+      <div>Wishing you all joy, laughter, and success.</div>
+      <div style="font-size:3vw;font-weight:bold;">Surprise 🎉</div>
+    </div>
+  </div>
+  <button id="btn" onclick="next()">Click to Next</button>
+</div>
+
+<script>
+let step=0;
+const box=document.getElementById("box");
+const btn=document.getElementById("btn");
+const topMessage=document.getElementById("topMessage");
+
+function fadeOut(el, callback){
+  el.style.opacity=0;
+  setTimeout(callback,1000);
+}
+
+function fadeIn(el){el.style.opacity=1;}
+
+function createVideoSlide(src,message1,message2){
+  box.innerHTML=`<video autoplay loop  playsinline src="${src}"></video>`;
+  topMessage.innerHTML=`<div>${message1}</div><div>${message2}</div>`;
+}
+
+function next(){
+  fadeOut(box,()=>{
+    fadeOut(topMessage,()=>{
+      step=(step+1)%5;
+      if(step===0){
+        topMessage.innerHTML="";
+        box.innerHTML=`<div class="overlay-text">
+                          <div>Happy New Year 2026!</div>
+                          <div>Wishing you all joy, laughter, and success.</div>
+                          <div style="font-size:3vw;font-weight:bold;">Surprise 🎉</div>
+                       </div>`;
+        btn.innerText="Click to Next";
+      }else if(step===1){
+        createVideoSlide("video3.mp4",
+                         "Cheers to new beginnings,",
+                         "Exciting adventures, and unforgettable moments. Happy 2026 to all friends!");
+        btn.innerText="Click to Next";
+      }else if(step===2){
+        createVideoSlide("video1.mp4",
+                         "May this year bring happiness,",
+                         "Good health, and lots of smiles to everyone. Celebrate every moment!");
+        btn.innerText="Click to Next";
+      }else if(step===3){
+        createVideoSlide("video2.mp4",
+                         "Stay positive, stay amazing,",
+                         "And make 2026 a year to remember! To all friends, Happy New Year!");
+        btn.innerText="Click to Next";
+      }else{
+        topMessage.innerHTML="";
+        box.innerHTML=`<div class="special">✨ Something Special Just For You! ✨</div>`;
+        btn.innerText="Click to See Again";
+      }
+      fadeIn(box);
+      fadeIn(topMessage);
+    });
+  });
+}
+
+/* ---------- GOLD FIREWORK ---------- */
+const canvas=document.createElement("canvas");
+canvas.id="c";
+document.body.appendChild(canvas);
+const ctx=canvas.getContext("2d");
+
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}
+resize();
+addEventListener("resize",resize);
+
+const rand=(a,b)=>Math.random()*(b-a)+a;
+let sparks=[];
+
+class Spark{
+  constructor(x,y,speed,angle,life){
+    this.x=x;this.y=y;
+    this.vx=Math.cos(angle)*speed;
+    this.vy=Math.sin(angle)*speed;
+    this.life=life;
+    this.len=rand(6,14);
+  }
+  update(){
+    this.vy+=0.045; this.vx*=0.985; this.vy*=0.985;
+    this.x+=this.vx; this.y+=this.vy;
+    this.life--;
+    return this.life>0;
+  }
+  draw(){
+    const alpha=this.life/120;
+    ctx.strokeStyle=`rgba(255,215,100,${alpha})`;
+    ctx.lineWidth=1.4;
+    ctx.beginPath();
+    ctx.moveTo(this.x,this.y);
+    ctx.lineTo(this.x-this.vx*this.len,this.y-this.vy*this.len);
+    ctx.stroke();
+    if(Math.random()<0.08){
+      ctx.fillStyle=`rgba(255,255,200,${alpha})`;
+      ctx.fillRect(this.x,this.y,1.5,1.5);
+    }
+  }
+}
+
+function explode(x,y){
+  for(let i=0;i<80;i++) sparks.push(new Spark(x,y,rand(3,6),rand(0,Math.PI*2),120));
+  for(let i=0;i<120;i++) sparks.push(new Spark(x,y,rand(6,10),rand(0,Math.PI*2),90));
+  for(let i=0;i<180;i++) sparks.push(new Spark(x,y,rand(1,4),rand(0,Math.PI*2),140));
+}
+
+function animate(){
+  ctx.globalCompositeOperation="source-over";
+  ctx.fillStyle="rgba(0,0,0,.22)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.globalCompositeOperation="lighter";
+  sparks=sparks.filter(s=>{s.draw();return s.update();});
+  requestAnimationFrame(animate);
+}
+
+setInterval(()=>{
+  const x=rand(150,canvas.width-150);
+  const y=rand(100,canvas.height/2);
+  explode(x,y);
+},1000);
+
+animate();
+</script>
+
+</body>
+</html>
